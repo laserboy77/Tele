@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔭 Newtonian Telescope VR Simulator | Meta Quest 3</title>
+    
+    <!-- A-Frame & VR Libraries -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+    
+    <!-- Physics -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-physics-system@4.0.1/dist/aframe-physics-system.min.js"></script>
+    
+    <!-- Super-HiFi Graphics -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-environment-component@1.3.0/dist/aframe-environment-component.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-particle-system-component@1.1.3/dist/aframe-particle-system-component.min.js"></script>
+    
+    <!-- Voice AI -->
+    <script src="https://cdn.jsdelivr.net/npm/annyang@2.6.1/dist/annyang.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/speech-synthesis@latest/dist/speech-synthesis.min.js"></script>
+    
+    <!-- Custom -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Meta Quest 3 Optimization -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta http-equiv="Permissions-Policy" content="xr-spatial-tracking=(self), microphone=(self)">
+    
+    <style>
+        body { margin: 0; overflow: hidden; }
+        #loading-screen { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            background: linear-gradient(135deg, #0a0a2a, #1a1a4a); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 10000;
+            color: white;
+            font-family: 'Arial', sans-serif;
+        }
+        .spinner { 
+            width: 60px; 
+            height: 60px; 
+            border: 6px solid rgba(255,255,255,0.3); 
+            border-top: 6px solid #00ccff; 
+            border-radius: 50%; 
+            animation: spin 1s linear infinite; 
+            margin-bottom: 30px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .glow-text { text-shadow: 0 0 20px #00ccff; }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div style="text-align: center;">
+            <div class="spinner"></div>
+            <h1 class="glow-text">🚀 Loading Telescope VR Experience</h1>
+            <p id="loading-status">Initializing WebXR...</p>
+            <p style="color: #aaa; margin-top: 20px;">Put on your Meta Quest 3 headset!</p>
+        </div>
+    </div>
+
+    <!-- Main VR Scene -->
+    <a-scene 
+        vr-mode-ui="enabled: true"
+        xr-mode-ui="XRMode: vr"
+        renderer="colorManagement: true; antialias: true; highRefreshRate: true"
+        loading-screen="enabled: false"
+        physics="debug: false"
+        environment="preset: starry; lighting: point; shadow: true"
+        background="color: #000011"
+    >
+        
+        <!-- Environment - Professional Space Observatory -->
+        <a-entity environment="preset: starry; seed: 5; lighting: point; shadow: true"></a-entity>
+        
+        <!-- Stars -->
+        <a-entity particle-system="preset: snow; particleCount: 2000; color: #FFFFFF; size: 0.1"></a-entity>
+        
+        <!-- Observatory Room -->
+        <a-entity id="observatory">
+            <!-- Dome -->
+            <a-hemisphere 
+                light="type: ambient; color: #444; intensity: 0.3"
+                position="0 10 0"
+                radius="20"
+                color="#111122"
+                rotation="0 0 0"
+            ></a-hemisphere>
+            
+            <!-- Telescope Platform -->
+            <a-cylinder 
+                position="0 0 0"
+                radius="5"
+                height="0.2"
+                color="#222233"
+                roughness="0.8"
+                metalness="0.2"
+            ></a-cylinder>
+            
+            <!-- Railings -->
+            <a-ring 
+                position="0 0.5 0"
+                radius-inner="4.8"
+                radius-outer="5"
+                color="#333344"
+                rotation="90 0 0"
+            ></a-ring>
+        </a-entity>
+        
+        <!-- Professional 3D Telescope Model -->
+        <a-entity id="newtonian-telescope" position="0 1 -2" scale="0.8 0.8 0.8">
+            <!-- Tripod Base (Detailed) -->
+            <a-entity position="0 0 0" class="zoomable" data-zoom="base">
+                <a-cylinder 
+                    radius="0.4" 
+                    height="0.1" 
+                    color="#3a2c1a"
+                    roughness="0.9"
+                    position="0 0.05 0"
+                ></a-cylinder>
+                <a-cylinder 
+                    radius="0.05" 
+                    height="0.7" 
+                    color="#555555"
+                    roughness="0.7"
+                    position="0 0.4 0"
+                ></a-cylinder>
+            </a-entity>
+            
+            <!-- Equatorial Mount (Detailed) -->
+            <a-entity position="0 0.8 0" rotation="0 45 0" class="zoomable" data-zoom="mount">
+                <a-box 
+                    width="0.3" 
+                    height="0.3" 
+                    depth="0.3" 
+                    color="#444444"
+                    roughness="0.6"
+                    metalness="0.4"
+                ></a-box>
+                <a-cylinder 
+                    radius="0.15" 
+                    height="0.1" 
+                    color="#666666"
+                    position="0 -0.2 0"
+                ></a-cylinder>
+            </a-entity>
+            
+            <!-- Optical Tube Assembly -->
+            <a-entity position="0 1.2 0" class="zoomable" data-zoom="tube">
+                <!-- Main Tube -->
+                <a-cylinder 
+                    radius="0.3" 
+                    height="1.5" 
+                    color="#2a2a2a"
+                    roughness="0.8"
+                    metalness="0.2"
+                    position="0 0.75 0"
+                >
+                    <a-animation 
+                        attribute="rotation"
+                        dur="10000"
+                        fill="forwards"
+                        to="0 360 0"
+                        repeat="indefinite"
+                        easing="linear"
+                    ></a-animation>
+                </a-cylinder>
+                
+                <!-- Primary Mirror (Bottom - Glowing!) -->
+                <a-cylinder 
+                    radius="0.25" 
+                    height="0.05" 
+                    color="#00ffff"
+                    emissive="#00ffff"
+                    emissive-intensity="0.3"
+                    position="0 0.05 0"
+                    class="mirror"
+                >
+                    <a-animation 
+                        attribute="material.emissive-intensity"
+                        dur="2000"
+                        from="0.1"
+                        to="0.5"
+                        direction="alternate"
+                        repeat="indefinite"
+                    ></a-animation>
+                </a-cylinder>
+                
+                <!-- Secondary Mirror (Diagonal - Glowing!) -->
+                <a-box 
+                    width="0.15" 
+                    height="0.001" 
+                    depth="0.15" 
+                    color="#88ffff"
+                    emissive="#88ffff"
+                    emissive-intensity="0.2"
+                    position="0 1.4 0"
+                    rotation="45 0 0"
+                    class="mirror"
+                ></a-box>
+                
+                <!-- Spider Vanes (Holds Secondary Mirror) -->
+                <a-entity position="0 1.4 0">
+                    <a-box width="0.02" height="1.5" depth="0.005" color="#aaaaaa" rotation="0 0 0"></a-box>
+                    <a-box width="0.02" height="1.5" depth="0.005" color="#aaaaaa" rotation="0 90 0"></a-box>
+                </a-entity>
+                
+                <!-- Focuser -->
+                <a-cylinder 
+                    radius="0.07" 
+                    height="0.2" 
+                    color="#333333"
+                    position="0.35 1.4 0"
+                    rotation="0 0 90"
+                ></a-cylinder>
+                
+                <!-- Eyepiece -->
+                <a-cylinder 
+                    radius="0.04" 
+                    height="0.15" 
+                    color="#111111"
+                    position="0.45 1.4 0"
+                    rotation="0 0 90"
+                >
+                    <a-cylinder 
+                        radius="0.02" 
+                        height="0.05" 
+                        color="#00aaff"
+                        emissive="#00aaff"
+                        emissive-intensity="0.1"
+                        position="0.08 0 0"
+                    ></a-cylinder>
+                </a-cylinder>
+                
+                <!-- Finder Scope -->
+                <a-cylinder 
+                    radius="0.03" 
+                    height="0.3" 
+                    color="#222222"
+                    position="0.25 1.5 0.1"
+                    rotation="10 0 0"
+                ></a-cylinder>
+            </a-entity>
+            
+            <!-- Light Path Visualization -->
+            <a-entity id="light-path">
+                <!-- Light rays entering tube -->
+                <a-entity position="0 2 1" rotation="0 180 0">
+                    <a-cone 
+                        radius-bottom="0.3" 
+                        radius-top="0.05" 
+                        height="1" 
+                        color="#ffff00"
+                        opacity="0.3"
+                        side="double"
+                    >
+                        <a-animation 
+                            attribute="position"
+                            dur="3000"
+                            from="0 2 1"
+                            to="0 1.5 0"
+                            repeat="indefinite"
+                        ></a-animation>
+                    </a-cone>
+                </a-entity>
+                
+                <!-- Light bouncing to primary mirror -->
+                <a-curvedimage 
+                    src="#ray-texture"
+                    radius="5.7"
+                    height="0.5"
+                    opacity="0.2"
+                    position="0 0.8 0"
+                    rotation="90 0 0"
+                    scale="0.5 0.5 0.5"
+                    color="#ffff00"
+                ></a-curvedimage>
+                
+                <!-- Light path to eyepiece -->
+                <a-tube 
+                    path="0 1.4 0, 0.4 1.4 0"
+                    radius="0.02"
+                    tubular-segments="64"
+                    color="#00ffff"
+                    opacity="0.4"
+                >
+                    <a-animation 
+                        attribute="material.opacity"
+                        dur="2000"
+                        from="0.2"
+                        to="0.6"
+                        direction="alternate"
+                        repeat="indefinite"
+                    ></a-animation>
+                </a-tube>
+            </a-entity>
+        </a-entity>
+        
+        <!-- Camera & Controls -->
+        <a-entity id="camera-rig" position="0 1.6 3">
+            <a-camera id="camera" look-controls="enabled: true" wasd-controls="enabled: true">
+                <!-- Laser pointer for interaction -->
+                <a-entity 
+                    cursor="fuse: true; fuseTimeout: 500"
+                    position="0 0 -1"
+                    geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+                    material="color: #00ff00; shader: flat"
+                ></a-entity>
+                
+                <!-- Hand controls -->
+                <a-entity 
+                    hand-controls="hand: left"
+                    vive-controls="hand: left"
+                ></a-entity>
+                <a-entity 
+                    hand-controls="hand: right"
+                    vive-controls="hand: right"
+                ></a-entity>
+            </a-camera>
+        </a-entity>
+        
+        <!-- AI Assistant - Floating Hologram -->
+        <a-entity id="ai-assistant" position="2 1.8 -2">
+            <!-- Hologram Base -->
+            <a-cylinder 
+                radius="0.4" 
+                height="0.05" 
+                color="#00aaff"
+                emissive="#00aaff"
+                emissive-intensity="0.3"
+                opacity="0.8"
+            >
+                <a-animation 
+                    attribute="rotation"
+                    dur="10000"
+                    to="0 360 0"
+                    repeat="indefinite"
+                    easing="linear"
+                ></a-animation>
+            </a-cylinder>
+            
+            <!-- AI Core -->
+            <a-sphere 
+                radius="0.2" 
+                color="#ffffff"
+                emissive="#00ffff"
+                emissive-intensity="0.5"
+                position="0 0.3 0"
+                class="clickable"
+                id="ai-core"
+            >
+                <a-animation 
+                    attribute="scale"
+                    dur="2000"
+                    from="1 1 1"
+                    to="1.1 1.1 1.1"
+                    direction="alternate"
+                    repeat="indefinite"
+                ></a-animation>
+                
+                <!-- Sound waves -->
+                <a-ring 
+                    radius-inner="0.21"
+                    radius-outer="0.25"
+                    color="#00ffff"
+                    opacity="0.5"
+                    position="0 0 0"
+                >
+                    <a-animation 
+                        attribute="scale"
+                        dur="1500"
+                        from="1 1 1"
+                        to="3 3 3"
+                        repeat="indefinite"
+                    ></a-animation>
+                    <a-animation 
+                        attribute="material.opacity"
+                        dur="1500"
+                        from="0.5"
+                        to="0"
+                        repeat="indefinite"
+                    ></a-animation>
+                </a-ring>
+            </a-sphere>
+            
+            <!-- AI Text Display -->
+            <a-plane 
+                width="0.8" 
+                height="0.4" 
+                color="#000033"
+                opacity="0.9"
+                position="0 0.8 0"
+                side="double"
+            >
+                <a-text 
+                    id="ai-text"
+                    value="AI Assistant Ready\nAsk about the telescope!"
+                    align="center"
+                    width="0.7"
+                    wrap-count="20"
+                    color="#ffffff"
+                    position="0 0.1 0.01"
+                ></a-text>
+                
+                <a-text 
+                    id="ai-response"
+                    value=""
+                    align="left"
+                    width="0.7"
+                    wrap-count="25"
+                    color="#88ff88"
+                    position="0 -0.05 0.01"
+                    baseline="top"
+                ></a-text>
+                
+                <!-- Mic Button -->
+                <a-circle 
+                    id="mic-btn"
+                    radius="0.05"
+                    color="#00aa00"
+                    emissive="#00ff00"
+                    emissive-intensity="0.3"
+                    position="-0.3 -0.15 0.01"
+                    class="clickable"
+                >
+                    <a-text value="🎤" align="center" scale="0.5 0.5 0.5"></a-text>
+                </a-circle>
+                
+                <!-- Zoom Button -->
+                <a-circle 
+                    id="zoom-btn"
+                    radius="0.05"
+                    color="#aa00aa"
+                    emissive="#ff00ff"
+                    emissive-intensity="0.3"
+                    position="0 -0.15 0.01"
+                    class="clickable"
+                >
+                    <a-text value="🔍" align="center" scale="0.5 0.5 0.5"></a-text>
+                </a-circle>
+                
+                <!-- Reset Button -->
+                <a-circle 
+                    id="reset-btn"
+                    radius="0.05"
+                    color="#aa0000"
+                    emissive="#ff0000"
+                    emissive-intensity="0.3"
+                    position="0.3 -0.15 0.01"
+                    class="clickable"
+                >
+                    <a-text value="↺" align="center" scale="0.5 0.5 0.5"></a-text>
+                </a-circle>
+            </a-plane>
+        </a-entity>
+        
+        <!-- Zoom Camera Targets -->
+        <a-entity id="zoom-targets">
+            <a-entity id="zoom-base" position="0 0.5 1.5" rotation="0 180 0" visible="false"></a-entity>
+            <a-entity id="zoom-mount" position="0 1 1" rotation="0 210 0" visible="false"></a-entity>
+            <a-entity id="zoom-tube" position="0 1.5 0.5" rotation="0 180 0" visible="false"></a-entity>
+            <a-entity id="zoom-mirror" position="0 1.2 0.3" rotation="30 180 0" visible="false"></a-entity>
+            <a-entity id="zoom-eyepiece" position="0.5 1.4 0.5" rotation="0 150 0" visible="false"></a-entity>
+        </a-entity>
+        
+        <!-- Ambient Audio -->
+        <a-sound src="#space-ambience" autoplay="true" loop="true" volume="0.3"></a-sound>
+        
+        <!-- Audio Assets -->
+        <audio id="click-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" preload="auto"></audio>
+        <audio id="zoom-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-camera-zoom-1532.mp3" preload="auto"></audio>
+        <audio id="highlight-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-sci-fi-interface-902.mp3" preload="auto"></audio>
+        <audio id="space-ambience" src="https://assets.mixkit.co/music/preview/mixkit-deep-space-1231.mp3" preload="auto"></audio>
+        
+        <!-- Textures -->
+        <a-assets>
+            <img id="ray-texture" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" crossorigin="anonymous">
+        </a-assets>
+        
+    </a-scene>
+    
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script src="ai-assistant.js"></script>
+    
+    <script>
+        // Hide loading screen when scene loads
+        document.querySelector('a-scene').addEventListener('loaded', function() {
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                }, 1000);
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

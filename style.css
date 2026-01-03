@@ -1,0 +1,271 @@
+/* Professional Telescope VR App */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000;
+}
+
+/* Loading Screen */
+#loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 50%, #0a0a2a 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    color: white;
+    transition: opacity 1s ease-in-out;
+}
+
+.loading-content {
+    text-align: center;
+    padding: 40px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 20px;
+    border: 2px solid #00ccff;
+    box-shadow: 0 0 50px rgba(0, 204, 255, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.spinner {
+    width: 80px;
+    height: 80px;
+    border: 8px solid rgba(0, 204, 255, 0.3);
+    border-top: 8px solid #00ccff;
+    border-radius: 50%;
+    animation: spin 1.5s linear infinite;
+    margin: 0 auto 30px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.glow-text {
+    font-size: 2.5em;
+    background: linear-gradient(45deg, #00ccff, #0088ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(0, 204, 255, 0.5);
+    margin-bottom: 20px;
+}
+
+/* Telescope Part Highlighting */
+.telescope-part.highlighted {
+    animation: highlight-pulse 1s infinite;
+}
+
+@keyframes highlight-pulse {
+    0%, 100% { 
+        box-shadow: 0 0 20px #00ff00;
+        transform: scale(1.05);
+    }
+    50% { 
+        box-shadow: 0 0 40px #00ff00;
+        transform: scale(1.1);
+    }
+}
+
+.mirror.highlighted {
+    animation: mirror-glow 2s infinite;
+}
+
+@keyframes mirror-glow {
+    0%, 100% { 
+        emissive-intensity: 0.5;
+        opacity: 1;
+    }
+    50% { 
+        emissive-intensity: 1.0;
+        opacity: 0.8;
+    }
+}
+
+/* Interactive Elements */
+.clickable {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.clickable:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+/* Zoom Mode */
+.zoom-mode {
+    animation: zoom-blur 0.5s ease-out;
+}
+
+@keyframes zoom-blur {
+    0% { filter: blur(0px); }
+    50% { filter: blur(5px); }
+    100% { filter: blur(0px); }
+}
+
+/* AI Assistant Animations */
+#ai-core.listening {
+    animation: listening-pulse 1s infinite;
+}
+
+@keyframes listening-pulse {
+    0%, 100% { 
+        emissive-intensity: 0.5;
+        transform: scale(1);
+    }
+    50% { 
+        emissive-intensity: 1.0;
+        transform: scale(1.2);
+    }
+}
+
+/* Part Labels */
+.part-label {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 10px;
+    border: 2px solid #00ccff;
+    font-size: 14px;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    box-shadow: 0 0 20px rgba(0, 204, 255, 0.3);
+    backdrop-filter: blur(5px);
+}
+
+/* VR Mode Button Enhancement */
+.a-enter-vr {
+    background: linear-gradient(45deg, #00ccff, #0088ff) !important;
+    border: none !important;
+    border-radius: 50px !important;
+    font-size: 18px !important;
+    padding: 15px 30px !important;
+    box-shadow: 0 0 30px rgba(0, 204, 255, 0.5) !important;
+    transition: all 0.3s ease !important;
+}
+
+.a-enter-vr:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 0 40px rgba(0, 204, 255, 0.7) !important;
+}
+
+/* Progress Bar */
+.progress-container {
+    width: 300px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    margin: 20px auto;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #00ccff, #0088ff);
+    width: 0%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+/* Tooltips */
+.tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border-left: 4px solid #00ccff;
+    font-size: 12px;
+    max-width: 200px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* Notification System */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    border-left: 5px solid #00ccff;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .glow-text {
+        font-size: 1.8em;
+    }
+    
+    .a-enter-vr {
+        font-size: 16px !important;
+        padding: 12px 24px !important;
+    }
+}
+
+/* Performance Optimization */
+.performance-warning {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 165, 0, 0.9);
+    color: black;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 12px;
+    z-index: 1000;
+    display: none;
+}
+
+/* Fade In Animation */
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Particle Effects */
+.particle {
+    position: absolute;
+    background: #00ccff;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    body {
+        background: #000;
+    }
+}
